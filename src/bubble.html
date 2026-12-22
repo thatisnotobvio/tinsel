@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tinsel</title><style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;user-select:none}
+button{position:absolute;inset:12px;width:60px;height:60px;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;filter:drop-shadow(0 4px 7px rgba(5,14,34,.42));transition:transform .28s cubic-bezier(.3,1.7,.5,1)}
+button.in{animation:pop .55s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+button:hover{transform:scale(1.09)}button:active{transform:scale(.95)}canvas{width:60px;height:60px;display:block}</style>
+<button aria-label="Show Christmas decorations" title="Show decorations"><canvas width="180" height="180"></canvas></button>
+<script src="art.js"></script><script>
+const b=document.querySelector('button'),g=document.querySelector('canvas').getContext('2d'),T=window.tinsel,tr=makeTree(28,39,{kind:'pine',balls:1,glow:1,star:1,scale:18});g.scale(3,3);
+const F=[...Array(16)].map((_,i)=>({x:8+Math.random()*44,y:Math.random()*60,s:4+Math.random()*7,r:.5+Math.random()*.8,p:i}));let on=false,last=0,hot=false,t=0;
+function draw(){g.clearRect(0,0,60,60);const ring=r=>{g.beginPath();g.arc(30,30,r,0,7)};g.save();ring(29);g.clip();let f=g.createLinearGradient(18,0,42,60);f.addColorStop(0,'#8fd6ff');f.addColorStop(.5,'#3a8dff');f.addColorStop(1,'#2a4fe0');g.fillStyle=f;g.fillRect(0,0,60,60);
+f=g.createRadialGradient(36,60,0,36,60,34);f.addColorStop(0,'rgba(214,246,255,.9)');f.addColorStop(1,'rgba(160,220,255,0)');g.fillStyle=f;g.fillRect(0,0,60,60);
+g.fillStyle='#c4dafa';g.beginPath();g.ellipse(46,60,28,13,0,0,7);g.fill();f=g.createLinearGradient(0,46,0,60);f.addColorStop(0,'#fff');f.addColorStop(1,'#cfe1fb');g.fillStyle=f;g.beginPath();g.ellipse(22,61,34,13,0,0,7);g.fill();g.drawImage(tr.c,16,11.5,28,39);star(g,30,13.5,3.6,.7);
+for(const p of F){g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(p.x+Math.sin(t+p.p)*2,p.y,p.r,0,7);g.fill()}g.restore();
+f=g.createLinearGradient(10,2,50,58);f.addColorStop(0,'#fff');f.addColorStop(.4,'rgba(255,255,255,.3)');f.addColorStop(.65,'rgba(255,255,255,.12)');f.addColorStop(1,'rgba(255,255,255,.95)');g.strokeStyle=f;g.lineWidth=1.8;ring(28.1);g.stroke()}
+function loop(n){if(!on)return;requestAnimationFrame(loop);if(n-last<33)return;const d=Math.min(.05,(n-last)/1000)*(hot?4:1);last=n;t+=d;for(const p of F){p.y+=p.s*d;if(p.y>56){p.y=3;p.x=8+Math.random()*44}}draw()}
+const go=()=>{b.classList.remove('in');b.offsetWidth;b.classList.add('in');if(!on){on=true;requestAnimationFrame(loop)}};draw();
+b.onmouseenter=()=>hot=true;b.onmouseleave=()=>hot=false;b.onclick=()=>{on=false;T&&T.send('restore')};oncontextmenu=e=>{e.preventDefault();T&&T.send('menu')};if(T)T.on('open',go);else go();
+</script></html>

@@ -1,0 +1,54 @@
+{
+  "name": "tinsel",
+  "productName": "Tinsel",
+  "version": "1.1.0",
+  "description": "A little Christmas for your taskbar",
+  "author": "Varnika",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac zip --x64 --arm64"
+  },
+  "build": {
+    "appId": "md.varnikaa.tinsel",
+    "productName": "Tinsel",
+    "files": [
+      "src/**/*"
+    ],
+    "electronLanguages": [
+      "en",
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "Tinsel-Setup-Windows.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    },
+    "mac": {
+      "target": "zip",
+      "icon": "build/icon.png",
+      "category": "public.app-category.entertainment",
+      "identity": null,
+      "extendInfo": {
+        "LSUIElement": true
+      },
+      "artifactName": "Tinsel-Mac-${arch}.zip"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
