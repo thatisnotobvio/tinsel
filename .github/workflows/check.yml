@@ -37,6 +37,7 @@ jobs:
           git config user.name check; git config user.email check@users.noreply.github.com
           git add -f shots; git commit -qm "screens"; for i in 1 2 3; do git pull -q --rebase origin test-run && git push -q origin HEAD:test-run && break; sleep 4; done
   mac:
+    timeout-minutes: 12
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,10 +47,11 @@ jobs:
       - run: npx electron-builder --mac dir --arm64 --publish never
       - run: |
           mkdir shots; codesign --force --deep --sign - dist/mac-arm64/Tinsel.app; brew install cliclick || true
-          open dist/mac-arm64/Tinsel.app; sleep 12; screencapture -x shots/mac-1-open.png
-          B=$(osascript -e 'tell application "Finder" to get bounds of window of desktop'); echo "$B" | tee shots/mac.txt
-          read SX XX <<< $(python3 -c "b=[int(v) for v in '$B'.split(',')];W=b[2];s=max(.82,min(1.12,W/1800));x=W-112*s-82*s;print(round(x),round(x-37))"); H=$(echo $B | awk -F', ' '{print $4}')
-          cliclick m:$SX,$((H-34)) w:900 c:$SX,$((H-34)); sleep 3; screencapture -x shots/mac-2-snow-off.png
-          cliclick m:$XX,$((H-34)) w:900 c:$XX,$((H-34)); sleep 3; screencapture -x shots/mac-3-closed.png
+          set +e
+          open dist/mac-arm64/Tinsel.app; sleep 12; perl -e 'alarm 20; exec @ARGV' screencapture -x shots/mac-1-open.png
+          W=$(sips -g pixelWidth shots/mac-1-open.png | awk '/pixelWidth/{print $2}'); H=$(sips -g pixelHeight shots/mac-1-open.png | awk '/pixelHeight/{print $2}'); system_profiler SPDisplaysDataType | grep -i resol | tee shots/mac.txt; echo "$W $H" >> shots/mac.txt
+          read SX XX <<< $(python3 -c "W=$W;s=max(.82,min(1.12,W/1800));x=W-112*s-82*s;print(round(x),round(x-37))")
+          perl -e 'alarm 20; exec @ARGV' cliclick m:$SX,$((H-34)) w:900 c:$SX,$((H-34)); sleep 3; screencapture -x shots/mac-2-snow-off.png
+          perl -e 'alarm 20; exec @ARGV' cliclick m:$XX,$((H-34)) w:900 c:$XX,$((H-34)); sleep 3; screencapture -x shots/mac-3-closed.png
       - if: always()
         run: *save
