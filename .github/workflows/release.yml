@@ -1,7 +1,6 @@
 name: Build and release
 on:
   push:
-    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -32,8 +31,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshot-windows, path: windows.png }
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Tinsel ${GITHUB_REF_NAME#v}" --notes "Pick the file for your computer. The README has the install steps." || true
+          gh release upload "$GITHUB_REF_NAME" dist/Tinsel-Setup-Windows.exe --clobber
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,12 +65,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshot-mac, path: mac.png }
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, mac]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { pattern: app-*, path: files, merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Tinsel ${GITHUB_REF_NAME#v}" --notes "Pick the file for your computer. The README has the install steps."
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
         env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Tinsel ${GITHUB_REF_NAME#v}" --notes "Pick the file for your computer. The README has the install steps." || true
+          gh release upload "$GITHUB_REF_NAME" dist/Tinsel-Mac-*.zip --clobber

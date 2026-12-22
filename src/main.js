@@ -36,7 +36,7 @@ function layout() {
   const m = metrics(); sceneBox = m.box;
   scene.setBounds(m.box);
   bubble.setBounds({ x: m.b.x + m.b.width - BUB - 10, y: m.b.y + m.b.height - (m.docked || !MAC ? m.bar : 0) - BUB - 6, width: BUB, height: BUB });
-  scene.webContents.send('layout', { w: m.box.width, h: m.box.height, bar: m.bar, edge: m.docked && !MAC, mac: MAC, snow: prefs.snow });
+  scene.webContents.send('layout', { w: m.box.width, h: m.box.height, bar: m.bar, edge: m.docked && !MAC, docked: m.docked, mac: MAC, snow: prefs.snow });
 }
 function setIgnore(v) {
   if (v === ignoring) return; ignoring = v;
