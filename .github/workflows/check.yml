@@ -2,43 +2,9 @@ name: Screen check
 on: { push: { branches: [test-run] } }
 permissions: { contents: write }
 jobs:
-  windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm ci
-      - run: npx electron-builder --win nsis --x64 --publish never
-      - shell: pwsh
-        run: |
-          mkdir shots | Out-Null
-          Start-Process dist/Tinsel-Setup-Windows.exe -ArgumentList '/S' -Wait
-          Start-Process "$env:LOCALAPPDATA\Programs\tinsel\Tinsel.exe"
-          Start-Sleep 12
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          Add-Type 'using System.Runtime.InteropServices; public class M { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,int e); }'
-          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-          function Shot($n) { $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $i.Save("$pwd\shots\win-$n.png") }
-          function Click($x, $y) { [M]::SetCursorPos([int]$x, [int]$y); Start-Sleep -m 900; [M]::mouse_event(2,0,0,0,0); Start-Sleep -m 80; [M]::mouse_event(4,0,0,0,0) }
-          $W = $b.Width; $bar = $b.Height - $wa.Height; $s = [Math]::Max(.82, [Math]::Min(1.12, $W/1800)); $bx = $W - [Math]::Max(404, $W*.212) - 82*$s
-          $y = if ($W -lt 1700) { $b.Height - $bar - 21 } else { $b.Height - $bar/2 }
-          "screen $W x $($b.Height) bar $bar button $bx,$y" | Tee-Object shots/win.txt
-          Shot 1-open
-          Click ($W*.5) ($b.Height - $bar/2); Start-Sleep 2; Shot 2-taskbar-clicked
-          Click 24 ($b.Height - $bar/2); Start-Sleep 3; Shot 3-start-clicked
-          [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 2
-          Click $bx $y; Start-Sleep 3; Shot 4-snow-off
-          Click ($bx-37) $y; Start-Sleep 3; Shot 5-closed
-          Click ($W-52) ($b.Height-$bar-48); Start-Sleep 4; Shot 6-reopened
-      - if: always()
-        shell: bash
-        run: &save |
-          git config user.name check; git config user.email check@users.noreply.github.com
-          git add -f shots; git commit -qm "screens"; for i in 1 2 3; do git pull -q --rebase origin test-run && git push -q origin HEAD:test-run && break; sleep 4; done
   mac:
     timeout-minutes: 12
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,4 +20,7 @@ jobs:
           perl -e 'alarm 20; exec @ARGV' cliclick m:$SX,$((H-86)) w:900 c:$SX,$((H-86)); sleep 3; screencapture -x shots/mac-2-snow-off.png
           perl -e 'alarm 20; exec @ARGV' cliclick m:$XX,$((H-86)) w:900 c:$XX,$((H-86)); sleep 3; screencapture -x shots/mac-3-closed.png
       - if: always()
-        run: *save
+        run: |
+          git config user.name check; git config user.email check@users.noreply.github.com
+          git add -f shots; git commit -qm "screens"; for i in 1 2 3; do git pull -q --rebase origin test-run && git push -q origin HEAD:test-run && break; sleep 4; done
+
