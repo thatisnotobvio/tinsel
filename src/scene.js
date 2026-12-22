@@ -22,7 +22,7 @@ function build(L) {
   dpr = Math.min(2, devicePixelRatio || 1); stage.style.width = W + 'px'; stage.style.height = H + 'px';
   for (const c of [fx, back]) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; }
   const s = Math.max(.82, Math.min(1.12, W / 1800)), up0 = H - E; // scene scale, bar height used
-  stand = !L.mac && W < 1500; base = stand ? E + 2 : H; const up = stand ? 34 : up0; // small screens: stand on the taskbar so no app icon is covered
+  stand = L.docked && W < (L.mac ? 1300 : 1500); hasEdge = L.edge || stand; base = stand ? E + 2 : H; const up = stand ? 34 : up0; // small screens: stand on the taskbar so no app icon is covered
   for (const id of ['#left', '#right']) $(id).style.bottom = H - base + 'px';
   const lx = L.mac ? 62 * s : Math.min(205, W * .125), rx = L.mac ? W - 112 * s : W - Math.max(404, W * .212);
   const left = $('#left'), right = $('#right'); left.innerHTML = right.innerHTML = ''; trees = [];
@@ -36,7 +36,7 @@ function build(L) {
   C = { left: { el: left, x0: lx - 46 * s, x1: mx + 44 * s, a: 1, s: 0 }, right: { el: right, x0: rx - 70 * s, x1: rx + 96 * s, a: 1, s: 0 } }; mp = { x: mx, y: base - mh * .56 };
 
   // buttons at the foot of the decorated tree; lifted clear of the taskbar on narrow screens
-  const tight = !L.mac && W < 1700, by = tight ? E - 40 : H - up0 / 2 - 19, bx = rx - 82 * s;
+  const tight = L.docked && (L.mac || W < 1700), by = tight ? E - 40 : H - up0 / 2 - 19, bx = rx - 82 * s;
   Object.assign($('#snow').style, { left: bx - 19 + 'px', top: by + 'px' }); Object.assign($('#shut').style, { left: bx - 48 + 'px', top: by + 8 + 'px' });
   T && T.send('hits', [$('#snow'), $('#shut')].map(b => ({ x: b.offsetLeft - 4, y: b.offsetTop - 4, w: b.offsetWidth + 8, h: b.offsetHeight + 8 })));
 
@@ -141,4 +141,4 @@ const tip = $('#tip'), say = (b, m) => { b.onmouseenter = () => { tip.textConten
 say($('#snow'), () => snowOn ? 'Turn snow off' : 'Turn snow on'); say($('#shut'), () => 'Hide decorations');
 $('#snow').onclick = () => { setSnow(!snowOn); tip.textContent = snowOn ? 'Turn snow off' : 'Turn snow on'; if (snowOn) for (let i = 0; i < 26; i++) puff($('#snow').offsetLeft + 19, $('#snow').offsetTop + 10, (Math.random() - .5) * 220, -60 - Math.random() * 130, 1 + Math.random() * 2); T && T.send('snow', snowOn); };
 $('#shut').onclick = () => { tip.classList.remove('show'); dir = -1; phase = Math.min(phase, 1.3); };
-if (T) { let key = ''; T.on('layout', L => { setSnow(L.snow); const k = JSON.stringify([L.w, L.h, L.bar, L.edge, devicePixelRatio]); if (k !== key) { key = k; build(L); } }); T.on('cursor', c => cur = c); T.on('open', start); T.on('close', () => { dir = -1; phase = Math.min(phase, 1.3); }); T.on('snow', setSnow); }
+if (T) { let key = ''; T.on('layout', L => { setSnow(L.snow); const k = JSON.stringify([L.w, L.h, L.bar, L.edge, L.docked, devicePixelRatio]); if (k !== key) { key = k; build(L); } }); T.on('cursor', c => cur = c); T.on('open', start); T.on('close', () => { dir = -1; phase = Math.min(phase, 1.3); }); T.on('snow', setSnow); }

@@ -1,7 +1,7 @@
 {
   "name": "tinsel",
   "productName": "Tinsel",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "A little Christmas for your taskbar",
   "author": "Varnika",
   "main": "src/main.js",

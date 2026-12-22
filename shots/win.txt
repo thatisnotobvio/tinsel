@@ -1,1 +1,0 @@
-screen 1024 x 768 bar 48 button 552.76,699
