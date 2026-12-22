@@ -12,7 +12,7 @@ jobs:
       - run: npm ci
       - run: npx electron-builder --mac dir --arm64 --publish never
       - run: |
-          mkdir shots; codesign --force --deep --sign - dist/mac-arm64/Tinsel.app; brew install cliclick || true
+          rm -rf shots; mkdir shots; codesign --force --deep --sign - dist/mac-arm64/Tinsel.app; brew install cliclick || true
           set +e
           open dist/mac-arm64/Tinsel.app; sleep 12; perl -e 'alarm 20; exec @ARGV' screencapture -x shots/mac-1-open.png
           W=$(sips -g pixelWidth shots/mac-1-open.png | awk '/pixelWidth/{print $2}'); H=$(sips -g pixelHeight shots/mac-1-open.png | awk '/pixelHeight/{print $2}'); system_profiler SPDisplaysDataType | grep -i resol | tee shots/mac.txt; echo "$W $H" >> shots/mac.txt
